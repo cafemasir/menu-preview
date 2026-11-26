@@ -4,43 +4,49 @@ import { Hero } from '../components/menu/Hero';
 import { CategoryBar } from '../components/menu/CategoryBar';
 import { MenuSection } from '../components/menu/MenuSection';
 import { MenuItemCard } from '../components/menu/MenuItemCard';
-import { categories, products } from '../data/menu';
+import type { PublicMenu } from '../data/menu';
 import { useScrollSpy } from '../hooks';
 
-export function HomePage({ showPhotos }: { showPhotos: boolean }) {
+export function HomePage({ menu, failed, showPhotos }: {
+  menu?: PublicMenu;
+  failed: boolean;
+  showPhotos: boolean;
+}) {
   const [query, setQuery] = useState('');
 
-  const ids = useMemo(
-    () => categories.map((category) => category.id),
-    []
-  );
+  const ids = useMemo(() => menu?.categories.map(({ id }) => id) ?? [], [menu]);
   const activeId = useScrollSpy(ids);
 
   const trimmed = query.trim();
   const searching = trimmed.length > 0;
 
   const results = useMemo(() => {
-    if (!searching) return [];
+    if (!searching || !menu) return [];
 
-    return products.filter(
+    return menu.products.filter(
       (item) =>
         item.name.includes(trimmed) ||
         item.description.includes(trimmed)
     );
-  }, [products, searching, trimmed]);
+  }, [menu, searching, trimmed]);
 
   return (
     <>
-      <Hero showPhotos={showPhotos} />
+      <Hero menu={menu} showPhotos={showPhotos} />
 
-      <CategoryBar
+      {!!menu?.categories.length && <CategoryBar
+        categories={menu.categories}
         activeId={activeId}
         query={query}
         onQueryChange={setQuery}
-      />
+      />}
 
       <div className="container">
-        {searching ? (
+        {!menu ? (
+          <p role="status">{failed ? 'منو در دسترس نیست؛ دوباره تلاش می‌کنیم.' : 'در حال دریافت منو…'}</p>
+        ) : menu.products.length === 0 ? (
+          <p>محصول فعالی در منوی آزمایشی نیست.</p>
+        ) : searching ? (
           results.length > 0 ? (
             <section className="menu-section" aria-label="نتایج جست‌وجو">
               <div className="menu-section__head">
@@ -75,12 +81,12 @@ export function HomePage({ showPhotos }: { showPhotos: boolean }) {
             </div>
           )
         ) : (
-          categories.map((category) => (
+          menu.categories.map((category) => (
             <MenuSection
               key={category.id}
               category={category}
               showPhotos={showPhotos}
-              items={products.filter(
+              items={menu.products.filter(
                 (item) => item.categoryId === category.id
               )}
             />

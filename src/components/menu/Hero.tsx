@@ -1,12 +1,12 @@
 import { useScrollToSection } from '../../hooks';
-import { categories, products } from '../../data/menu';
+import type { PublicMenu } from '../../data/menu';
 import { toPersianDigits } from '../../lib/format';
 import { ItemImage } from '../ui/ItemImage';
 import { Icon } from '../ui/Icon';
 
-export function Hero({ showPhotos }: { showPhotos: boolean }) {
+export function Hero({ menu, showPhotos }: { menu?: PublicMenu; showPhotos: boolean }) {
   const scrollTo = useScrollToSection();
-  const firstCategory = categories.find(({ id }) => products.some((item) => item.categoryId === id));
+  const firstCategory = menu?.categories[0];
 
   return (
     <section className="hero">
@@ -37,11 +37,11 @@ export function Hero({ showPhotos }: { showPhotos: boolean }) {
 
           <div className="hero__meta">
             <div className="hero__meta-item">
-              <span className="hero__meta-value">{toPersianDigits(products.length)}</span>
+              <span className="hero__meta-value">{toPersianDigits(menu?.products.length ?? 0)}</span>
               <span className="hero__meta-label">آیتم در منو</span>
             </div>
             <div className="hero__meta-item">
-              <span className="hero__meta-value">{toPersianDigits(categories.length)}</span>
+              <span className="hero__meta-value">{toPersianDigits(menu?.categories.length ?? 0)}</span>
               <span className="hero__meta-label">دسته‌بندی</span>
             </div>
           </div>
@@ -50,21 +50,21 @@ export function Hero({ showPhotos }: { showPhotos: boolean }) {
         <div className="hero__art">
           <div className="hero__art-main">
             <ItemImage
-              src={showPhotos ? products[0].image : ''}
+              src={showPhotos ? `${import.meta.env.BASE_URL}photos/latte.webp` : ''}
               alt="لاته با طرح روی شیر"
               emoji=""
             />
           </div>
           <div className="hero__art-small">
             <ItemImage
-              src={showPhotos ? products[1].image : ''}
+              src={showPhotos ? `${import.meta.env.BASE_URL}photos/iced.webp` : ''}
               alt="آیس لاته با یخ"
               emoji="☕"
             />
           </div>
           <div className="hero__stamp" aria-hidden="true">
             <ItemImage
-              src={showPhotos ? products[3].image : ''}
+              src={showPhotos ? `${import.meta.env.BASE_URL}photos/cake.webp` : ''}
               alt="کیک تازه"
               emoji=""
             />
